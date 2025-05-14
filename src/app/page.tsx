@@ -1,6 +1,8 @@
+
 import { Header } from '@/components/darlin/Header';
 import { MotivationalSection } from '@/components/darlin/MotivationalSection';
 import { AiScheduleSuggestionSection } from '@/components/darlin/AiScheduleSuggestionSection';
+import { ProTipCard } from '@/components/darlin/ProTipCard';
 import { RoadmapManager } from '@/components/darlin/RoadmapManager';
 
 // These values could eventually come from user settings or authentication
@@ -14,6 +16,7 @@ export default function DarlinPage() {
       <main className="flex-grow container mx-auto px-4 py-8 space-y-8">
         <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} />
         <AiScheduleSuggestionSection />
+        <ProTipCard />
         <RoadmapManager />
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
