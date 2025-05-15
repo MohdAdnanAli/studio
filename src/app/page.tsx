@@ -23,6 +23,10 @@ export default function DarlinPage() {
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
         Darlin' - Your AI Productivity Companion &copy; {new Date().getFullYear()}
+        <br />
+        <a href="https://t.me/jerrymanager_bot" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+          t.me/jerrymanager_bot
+        </a>
       </footer>
     </div>
   );
