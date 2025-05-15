@@ -4,6 +4,7 @@ import { MotivationalSection } from '@/components/darlin/MotivationalSection';
 import { AiScheduleSuggestionSection } from '@/components/darlin/AiScheduleSuggestionSection';
 import { ProTipCard } from '@/components/darlin/ProTipCard';
 import { RoadmapManager } from '@/components/darlin/RoadmapManager';
+import { DailyFocusImageSection } from '@/components/darlin/DailyFocusImageSection';
 
 // These values could eventually come from user settings or authentication
 const MOCK_USER_NAME = "Valued User";
@@ -15,8 +16,9 @@ export default function DarlinPage() {
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8 space-y-8">
         <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} className="card-hover-glow" />
-        <AiScheduleSuggestionSection className="card-hover-glow" />
+        <DailyFocusImageSection userGoals={MOCK_USER_GOALS} className="card-hover-glow" />
         <ProTipCard className="card-hover-glow" />
+        <AiScheduleSuggestionSection className="card-hover-glow" />
         <RoadmapManager /> {/* Glow effect is applied internally to Cards in RoadmapManager */}
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
