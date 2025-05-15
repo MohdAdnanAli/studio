@@ -34,7 +34,7 @@ const dailyFocusImageFlow = ai.defineFlow(
   async (input) => {
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.0-flash-exp', // IMPORTANT: Use the specified model for image generation
-      prompt: `Generate an abstract and inspiring visual representation of the following goals: ${input.userGoals}. The image should be uplifting and suitable for a productivity app's daily focus.`,
+      prompt: `Craft a visually stunning and symbolic image based on these goals: ${input.userGoals}. Imagine a dynamic vector art style or a richly detailed abstract piece that embodies inspiration, progress, and achievement. The image should be uplifting, vibrant, and serve as a powerful daily motivator in a productivity application. Avoid literal or avatar-based representations; focus on abstract concepts and artistic interpretation.`,
       config: {
         responseModalities: ['IMAGE', 'TEXT'], // Must include IMAGE and TEXT
          safetySettings: [ // Relax safety settings for broader image generation
@@ -53,3 +53,4 @@ const dailyFocusImageFlow = ai.defineFlow(
     return { imageUrl: media.url };
   }
 );
+
