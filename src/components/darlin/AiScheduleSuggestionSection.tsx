@@ -9,8 +9,13 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { generateSchedule, type GenerateScheduleInput } from '@/ai/flows/ai-schedule-generator';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
-export function AiScheduleSuggestionSection() {
+interface AiScheduleSuggestionSectionProps {
+  className?: string;
+}
+
+export function AiScheduleSuggestionSection({ className }: AiScheduleSuggestionSectionProps) {
   const [goals, setGoals] = useState<string>('');
   const [priorities, setPriorities] = useState<string>('');
   const [timeAvailable, setTimeAvailable] = useState<string>('8 hours');
@@ -46,7 +51,7 @@ export function AiScheduleSuggestionSection() {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className={cn("shadow-lg", className)}>
       <CardHeader>
         <CardTitle className="flex items-center">
           <Lightbulb className="h-6 w-6 mr-2 text-accent" />

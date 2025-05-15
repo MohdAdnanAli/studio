@@ -240,7 +240,7 @@ export function RoadmapManager() {
 
   if (!isMounted) {
     return (
-      <Card className="shadow-lg">
+      <Card className="shadow-lg card-hover-glow">
         <CardHeader>
           <CardTitle>Loading Roadmap...</CardTitle>
         </CardHeader>
@@ -253,7 +253,7 @@ export function RoadmapManager() {
 
   return (
     <>
-      <Card className="shadow-lg">
+      <Card className="shadow-lg card-hover-glow">
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle className="flex items-center">
@@ -287,9 +287,9 @@ export function RoadmapManager() {
                     <TableCell>{item.activity}</TableCell>
                     <TableCell>
                       <span className={`px-2 py-1 text-xs rounded-full ${
-                        item.priority === "High" ? "bg-red-100 text-red-700" :
-                        item.priority === "Medium" ? "bg-yellow-100 text-yellow-700" :
-                        "bg-green-100 text-green-700"
+                        item.priority === "High" ? "bg-red-100 text-red-700 dark:bg-red-700/30 dark:text-red-300" :
+                        item.priority === "Medium" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-700/30 dark:text-yellow-300" :
+                        "bg-green-100 text-green-700 dark:bg-green-700/30 dark:text-green-300"
                       }`}>
                         {item.priority}
                       </span>
@@ -312,7 +312,7 @@ export function RoadmapManager() {
                             min="0"
                             value={item.notifyLeadTime}
                             onChange={(e) => handleLeadTimeChange(item.id, e.target.value)}
-                            className="h-8 w-20 text-xs mx-auto"
+                            className="h-8 w-20 text-xs mx-auto mt-1"
                             aria-label="Notification lead time in minutes"
                            />
                          )}
@@ -350,7 +350,7 @@ export function RoadmapManager() {
         </DialogContent>
       </Dialog>
 
-      <Card className="shadow-lg mt-8">
+      <Card className="shadow-lg mt-8 card-hover-glow">
         <CardHeader>
           <CardTitle className="flex items-center">
             <ClipboardSignature className="h-6 w-6 mr-2 text-primary" />

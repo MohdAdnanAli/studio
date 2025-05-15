@@ -14,10 +14,10 @@ export default function DarlinPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8 space-y-8">
-        <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} />
-        <AiScheduleSuggestionSection />
-        <ProTipCard />
-        <RoadmapManager />
+        <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} className="card-hover-glow" />
+        <AiScheduleSuggestionSection className="card-hover-glow" />
+        <ProTipCard className="card-hover-glow" />
+        <RoadmapManager /> {/* Glow effect is applied internally to Cards in RoadmapManager */}
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
         Darlin' - Your AI Productivity Companion &copy; {new Date().getFullYear()}

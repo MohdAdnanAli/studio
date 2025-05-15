@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateMotivationalMessage, type MotivationalStartInput } from '@/ai/flows/motivational-start';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface MotivationalSectionProps {
   userName: string;
   userGoals: string; // Comma-separated string of goals
+  className?: string;
 }
 
-export function MotivationalSection({ userName, userGoals }: MotivationalSectionProps) {
+export function MotivationalSection({ userName, userGoals, className }: MotivationalSectionProps) {
   const [motivation, setMotivation] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { toast } = useToast();
@@ -45,7 +47,7 @@ export function MotivationalSection({ userName, userGoals }: MotivationalSection
 
 
   return (
-    <Card className="shadow-lg">
+    <Card className={cn("shadow-lg", className)}>
       <CardHeader>
         <CardTitle className="flex items-center">
           <Sparkles className="h-6 w-6 mr-2 text-accent" />
