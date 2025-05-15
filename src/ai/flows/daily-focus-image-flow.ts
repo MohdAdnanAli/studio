@@ -34,14 +34,14 @@ const dailyFocusImageFlow = ai.defineFlow(
   async (input) => {
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.0-flash-exp', // IMPORTANT: Use the specified model for image generation
-      prompt: `Craft a visually stunning and symbolic image based on these goals: ${input.userGoals}. Imagine a dynamic vector art style or a richly detailed abstract piece that embodies inspiration, progress, and achievement. The image should be uplifting, vibrant, and serve as a powerful daily motivator in a productivity application. Avoid literal or avatar-based representations; focus on abstract concepts and artistic interpretation.`,
+      prompt: `Create a cool and motivating image based on these user goals: "${input.userGoals}". The image should feature a symbolic or stylized avatar and incorporate inspiring text related to the goals. Aim for a modern, visually appealing style. For example, the avatar could be a silhouette looking towards a bright future, with empowering words integrated into the scene.`,
       config: {
         responseModalities: ['IMAGE', 'TEXT'], // Must include IMAGE and TEXT
-         safetySettings: [ // Relax safety settings for broader image generation
-          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+         safetySettings: [ 
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }, // Adjusted slightly
           { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
           { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_LOW_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }, // Adjusted slightly
         ],
       },
     });
