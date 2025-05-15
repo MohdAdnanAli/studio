@@ -84,8 +84,9 @@ export function DailyFocusImageSection({ userGoals, className }: DailyFocusImage
             <Image
               src={imageUrl}
               alt="AI-generated focus image based on user goals"
-              layout="fill"
-              objectFit="contain" // 'contain' or 'cover' depending on desired look
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              style={{ objectFit: 'contain' }}
               data-ai-hint="inspiration abstract"
             />
           </div>
