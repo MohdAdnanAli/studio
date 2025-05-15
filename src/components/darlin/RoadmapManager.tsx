@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -29,25 +30,30 @@ import { RoadmapItemForm } from './RoadmapItemForm';
 import { useToast } from '@/hooks/use-toast';
 
 const defaultRoadmap: RoadmapItemType[] = [
-  { id: "1", time: "7:30 AM - 8:00 AM", activity: "Morning Routine + Walk", priority: "High", notify: true, notifyLeadTime: 15 },
-  { id: "2", time: "8:00 AM - 9:30 AM", activity: "Skill Building (e.g., React/Java)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "3", time: "9:30 AM - 10:00 AM", activity: "Short Break + Music/Chai", priority: "Low", notify: false, notifyLeadTime: 5 },
-  { id: "4", time: "10:00 AM - 12:00 PM", activity: "Project Work (App/Website)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "5", time: "12:00 PM - 1:00 PM", activity: "Lunch + Recharge", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "6", time: "1:00 PM - 3:00 PM", activity: "Personal Growth (Reading/Interview Prep)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "7", time: "3:00 PM - 3:30 PM", activity: "Short Break + Stretch", priority: "Low", notify: false, notifyLeadTime: 5 },
-  { id: "8", time: "3:30 PM - 5:00 PM", activity: "Research/Experiment", priority: "Medium", notify: true, notifyLeadTime: 10 },
-  { id: "9", time: "5:00 PM - 6:30 PM", activity: "Outdoor/Leisure Time", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "10", time: "6:30 PM - 8:00 PM", activity: "Documentation/Content", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "11", time: "8:00 PM onwards", activity: "Dinner + Wind Down", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "1", time: "7:00 – 7:30 AM", activity: "Wake up + Morning Refresh (stretch/wash)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "2", time: "7:30 – 8:30 AM", activity: "Project Sprint 1 (deep work, fresh mind)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "3", time: "8:30 – 9:00 AM", activity: "Breakfast + Chill (news, music, quick scroll)", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "4", time: "9:00 – 11:00 AM", activity: "Project Sprint 2 (continue/build core)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "5", time: "11:00 – 11:30 AM", activity: "Break + Reflection (walk/stretch/notes)", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "6", time: "11:30 – 1:00 PM", activity: "Feature/Debug Session", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "7", time: "1:00 – 2:00 PM", activity: "Lunch + Disconnect", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "8", time: "2:00 – 4:00 PM", activity: "Research / Skill Sharpening (new tech, docs)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "9", time: "4:00 – 4:30 PM", activity: "Tea Break + Music Walk / Powernap", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "10", time: "4:30 – 6:30 PM", activity: "Project Sprint 3 (UI polish, edge fixes, testing)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "11", time: "6:30 – 7:30 PM", activity: "Workout / Outdoor Refresh", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "12", time: "7:30 – 8:30 PM", activity: "Dinner + Chill", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "13", time: "8:30 – 10:30 PM", activity: "Documentation / Review / Git Updates", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "14", time: "10:30 – 11:30 PM", activity: "Light Learning / Planning Tomorrow", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "15", time: "11:30 – 12:00 AM", activity: "Wind Down (lofi, journaling, silence)", priority: "High", notify: true, notifyLeadTime: 10 },
 ];
+
 
 const LOCAL_STORAGE_KEY = 'darlinRoadmap';
 const OBSIDIAN_NOTES_KEY = 'darlinObsidianNotes';
 
 // Helper to parse time like "7:30 AM" or "14:00" from a range like "7:30 AM - 8:00 AM"
 const parseStartTime = (timeRange: string): Date | null => {
-  const startTimeStr = timeRange.split('-')[0]?.trim();
+  const startTimeStr = timeRange.split('–')[0]?.trim() || timeRange.split('-')[0]?.trim(); // Handle both en-dash and hyphen
   if (!startTimeStr) return null;
 
   const today = new Date();
@@ -90,11 +96,11 @@ export function RoadmapManager() {
 
 
   const scheduleNotification = useCallback((item: RoadmapItemType) => {
-    if (!item.notify || typeof window === 'undefined' || !('Notification' in window)) return;
-    if (Notification.permission !== 'granted') return;
+    if (!item.notify || typeof window === 'undefined' || !('Notification' in window)) return null;
+    if (Notification.permission !== 'granted') return null;
 
     const startTime = parseStartTime(item.time);
-    if (!startTime) return;
+    if (!startTime) return null;
     
     const leadTimeMs = item.notifyLeadTime * 60 * 1000;
     const notificationTime = new Date(startTime.getTime() - leadTimeMs);
@@ -102,8 +108,12 @@ export function RoadmapManager() {
 
     if (notificationTime > now) {
       const timeoutId = setTimeout(() => {
-        new Notification(`Upcoming: ${item.activity}`, {
-          body: `Starts at ${item.time.split('-')[0]?.trim()}. Priority: ${item.priority}`,
+        const notificationTitle = 'Upcoming: ' + item.activity;
+        const notificationBody = 'Starts at ' + 
+                                 (item.time.split('–')[0]?.trim() || item.time.split('-')[0]?.trim()) + 
+                                 '. Priority: ' + item.priority;
+        new Notification(notificationTitle, {
+          body: notificationBody,
           icon: '/icon.png' // Assuming you have an icon.png in public folder
         });
       }, notificationTime.getTime() - now.getTime());
@@ -377,3 +387,8 @@ export function RoadmapManager() {
     </>
   );
 }
+
+
+    
+
+    
