@@ -103,7 +103,7 @@ export function AiScheduleSuggestionSection({ className }: AiScheduleSuggestionS
               Suggested Schedule:
             </h4>
             <div className="p-4 border rounded-md bg-muted/70 shadow-inner">
-              <pre className="whitespace-pre-wrap text-sm text-foreground/90 font-mono">
+              <pre className="whitespace-pre-wrap text-sm text-primary font-mono">
                 {suggestedSchedule}
               </pre>
             </div>
