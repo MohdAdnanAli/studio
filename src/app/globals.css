@@ -103,14 +103,14 @@ body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Subtle geometric pattern for light theme */
-    background-image: radial-gradient(hsl(var(--muted) / 0.3) 0.5px, transparent 0.5px);
-    background-size: 15px 15px;
+    /* Enhanced geometric pattern for light theme */
+    background-image: radial-gradient(hsl(var(--muted) / 0.4) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
   .dark body {
-     /* Subtle geometric pattern for dark theme */
-    background-image: radial-gradient(hsl(var(--muted) / 0.3) 0.5px, transparent 0.5px);
-    background-size: 15px 15px;
+     /* Enhanced geometric pattern for dark theme */
+    background-image: radial-gradient(hsl(var(--muted) / 0.4) 1px, transparent 1px);
+    background-size: 20px 20px;
   }
 }
 
@@ -132,16 +132,6 @@ body {
     background-image: linear-gradient(to right, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)));
     animation: animated-gradient-border-flow 10s linear infinite;
   }
-
-  /* Deprecated card-hover-glow in favor of .card-neumorphic hover */
-  /*
-  .card-hover-glow {
-    transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
-  }
-  .card-hover-glow:hover {
-    box-shadow: 0 0 20px hsl(var(--accent) / 0.3), 0 4px 10px hsl(var(--accent) / 0.2);
-  }
-  */
 
   .card-neumorphic {
     /* Common */
