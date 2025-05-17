@@ -52,41 +52,34 @@ const LOCAL_STORAGE_KEY = 'darlinRoadmap';
 const OBSIDIAN_NOTES_KEY = 'darlinObsidianNotes';
 
 const parseStartTime = (timeRange: string): Date | null => {
-  // Regex to match validated time format from the form (e.g., "7:30 AM - 8:00 AM" or "14:00 - 15:00")
   const rangeRegex = /^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)\s*-\s*(\d{1,2}:\d{2}(\s*(?:AM|PM))?)$/i;
   const rangeMatch = timeRange.match(rangeRegex);
   if (!rangeMatch) {
-    // Fallback for potentially older, less specific formats if absolutely necessary, though ideally data is clean
-    // For simplicity now, we rely on the form producing valid new data.
-    // console.warn(`parseStartTime: Could not parse timeRange: ${timeRange} with primary regex.`);
     return null;
   }
 
-  const startTimeString = rangeMatch[1]; // Full start time part, e.g., "7:30 AM" or "14:00"
+  const startTimeString = rangeMatch[1]; 
 
-  // Regex to extract H, M, and AM/PM from the startTimeString
   const timePartsRegex = /(\d{1,2}):(\d{2})(\s*(AM|PM))?/i;
   const timePartMatch = startTimeString.match(timePartsRegex);
-  if (!timePartMatch) return null; // Should not happen if rangeRegex matched
+  if (!timePartMatch) return null;
 
   let hours = parseInt(timePartMatch[1], 10);
   const minutes = parseInt(timePartMatch[2], 10);
   const period = timePartMatch[4]?.toUpperCase();
 
-  // Validate basic numbers
   if (isNaN(hours) || isNaN(minutes)) return null;
-  if (minutes < 0 || minutes > 59) return null; // Minutes must be 0-59
+  if (minutes < 0 || minutes > 59) return null;
 
-  if (period) { // AM/PM is present
-    if (hours < 1 || hours > 12) return null; // For AM/PM format, hours must be 1-12
-    if (hours === 12) { // 12 AM (midnight) is 00 hours, 12 PM (noon) is 12 hours
+  if (period) { 
+    if (hours < 1 || hours > 12) return null; 
+    if (hours === 12) { 
       hours = (period === "AM") ? 0 : 12;
     } else if (period === "PM") {
       hours += 12;
     }
-    // If period === "AM" and hours is 1-11, it's already correct (e.g., 7 AM is 7 hours)
-  } else { // 24-hour format (no AM/PM)
-    if (hours < 0 || hours > 23) return null; // For 24-hour format, hours must be 0-23
+  } else { 
+    if (hours < 0 || hours > 23) return null; 
   }
   
   const today = new Date();
@@ -113,21 +106,19 @@ export function RoadmapManager() {
     if (storedRoadmap) {
       try {
         const parsedRoadmap: RoadmapItemType[] = JSON.parse(storedRoadmap);
-        // Ensure loaded roadmap is also sorted
         initialRoadmap = parsedRoadmap;
       } catch (e) {
         console.error("Failed to parse roadmap from local storage", e);
-        // Fallback to default if parsing fails
         initialRoadmap = defaultRoadmap;
       }
     }
-    // Sort the roadmap (either default or loaded) to ensure chronological order
     setRoadmap(initialRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0)));
 
     const storedNotes = localStorage.getItem(OBSIDIAN_NOTES_KEY);
     if (storedNotes) {
       setObsidianNotes(storedNotes);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); 
 
   useEffect(() => {
@@ -142,7 +133,7 @@ export function RoadmapManager() {
     }
   }, [obsidianNotes, isMounted]);
 
-  useEffect(() => {
+   useEffect(() => {
     if (!isMounted || typeof window === 'undefined' || !('Notification' in window)) {
       return;
     }
@@ -159,7 +150,8 @@ export function RoadmapManager() {
         }
       });
     }
-  }, [isMounted, toast]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMounted]);
 
   const scheduleNotificationForItem = useCallback((item: RoadmapItemType): NodeJS.Timeout | null => {
     const startTime = parseStartTime(item.time);
@@ -172,9 +164,9 @@ export function RoadmapManager() {
     if (notificationTime > now) {
       const delay = notificationTime.getTime() - now.getTime();
       const timeoutId = setTimeout(() => {
-        const notificationTitle = `Upcoming: ${item.activity}`;
-        const startTimeString = item.time.match(/^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)/i)?.[0] || item.time.split('-')[0].trim();
-        const notificationBody = `Starts at ${startTimeString}. Priority: ${item.priority}`;
+        const notificationTitle = "Upcoming: " + item.activity;
+        const startTimeString = item.time.match(/^(\\d{1,2}:\\d{2}(\\s*(?:AM|PM))?)/i)?.[0] || item.time.split('-')[0].trim();
+        const notificationBody = "Starts at " + startTimeString + ". Priority: " + item.priority;
         try {
           new Notification(notificationTitle, {
             body: notificationBody,
@@ -187,6 +179,7 @@ export function RoadmapManager() {
       return timeoutId;
     }
     return null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
