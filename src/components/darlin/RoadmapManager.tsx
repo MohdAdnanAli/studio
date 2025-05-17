@@ -28,6 +28,7 @@ import type { RoadmapItemType } from '@/types/roadmap';
 import { RoadmapItemForm } from './RoadmapItemForm';
 import { useToast } from '@/hooks/use-toast';
 
+// Ensuring the default roadmap is in chronological order from 7 AM until wind-down/sleep.
 const defaultRoadmap: RoadmapItemType[] = [
   { id: "1", time: "7:00 – 7:30 AM", activity: "Wake up + Morning Refresh (stretch/wash)", priority: "High", notify: true, notifyLeadTime: 10 },
   { id: "2", time: "7:30 – 8:30 AM", activity: "Project Sprint 1 (deep work, fresh mind)", priority: "High", notify: true, notifyLeadTime: 10 },
@@ -97,15 +98,20 @@ export function RoadmapManager() {
     setIsMounted(true);
     const storedRoadmap = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (storedRoadmap) {
-      setRoadmap(JSON.parse(storedRoadmap));
+      const parsedRoadmap: RoadmapItemType[] = JSON.parse(storedRoadmap);
+      // Sort the loaded roadmap to ensure chronological order
+      const sortedRoadmap = parsedRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0));
+      setRoadmap(sortedRoadmap);
     } else {
-      setRoadmap(defaultRoadmap);
+      // Default roadmap is already sorted, but apply sort for consistency
+      setRoadmap(defaultRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0)));
     }
     const storedNotes = localStorage.getItem(OBSIDIAN_NOTES_KEY);
     if (storedNotes) {
       setObsidianNotes(storedNotes);
     }
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // No dependencies needed here as parseStartTime is defined outside and defaultRoadmap is constant.
 
   useEffect(() => {
     if (isMounted) {
@@ -401,3 +407,4 @@ export function RoadmapManager() {
     </>
   );
 }
+
