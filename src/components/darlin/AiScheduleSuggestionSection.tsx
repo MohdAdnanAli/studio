@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState } from 'react';
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb, ListChecks } from 'lucide-react'; // Added ListChecks
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -96,9 +97,16 @@ export function AiScheduleSuggestionSection({ className }: AiScheduleSuggestionS
           {isLoading ? 'Generating...' : 'Get AI Schedule Suggestion'}
         </Button>
         {suggestedSchedule && (
-          <div className="mt-4 p-4 border rounded-md bg-secondary/50">
-            <h4 className="font-semibold mb-2">Suggested Schedule:</h4>
-            <pre className="whitespace-pre-wrap text-sm text-secondary-foreground">{suggestedSchedule}</pre>
+          <div className="mt-6 pt-4 border-t">
+            <h4 className="flex items-center text-lg font-semibold mb-3">
+              <ListChecks className="h-5 w-5 mr-2 text-primary" />
+              Suggested Schedule:
+            </h4>
+            <div className="p-4 border rounded-md bg-muted/70 shadow-inner">
+              <pre className="whitespace-pre-wrap text-sm text-foreground/90 font-mono">
+                {suggestedSchedule}
+              </pre>
+            </div>
           </div>
         )}
       </CardContent>
