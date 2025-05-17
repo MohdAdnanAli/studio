@@ -103,6 +103,14 @@ body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Subtle geometric pattern for light theme */
+    background-image: radial-gradient(hsl(var(--muted) / 0.3) 0.5px, transparent 0.5px);
+    background-size: 15px 15px;
+  }
+  .dark body {
+     /* Subtle geometric pattern for dark theme */
+    background-image: radial-gradient(hsl(var(--muted) / 0.3) 0.5px, transparent 0.5px);
+    background-size: 15px 15px;
   }
 }
 
@@ -125,11 +133,62 @@ body {
     animation: animated-gradient-border-flow 10s linear infinite;
   }
 
+  /* Deprecated card-hover-glow in favor of .card-neumorphic hover */
+  /*
   .card-hover-glow {
     transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
   }
   .card-hover-glow:hover {
-    /* transform: translateY(-2px); Optional: slight lift */
     box-shadow: 0 0 20px hsl(var(--accent) / 0.3), 0 4px 10px hsl(var(--accent) / 0.2);
+  }
+  */
+
+  .card-neumorphic {
+    /* Common */
+    transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
+    border-color: transparent !important; /* Override default Card border from ShadCN component's base style */
+    background-color: hsl(var(--card)); /* Ensure it uses card's defined bg */
+  }
+
+  /* Light theme neumorphic style */
+  :root .card-neumorphic {
+    --neumorphic-shadow-light-offset: 6px;
+    --neumorphic-shadow-light-blur: 12px;
+    --neumorphic-shadow-color-light-main: hsl(210 17% 88%); 
+    --neumorphic-highlight-color-light-main: hsl(0 0% 100% / 0.7);
+    
+    box-shadow: 
+      var(--neumorphic-shadow-light-offset) var(--neumorphic-shadow-light-offset) var(--neumorphic-shadow-light-blur) var(--neumorphic-shadow-color-light-main),
+      calc(-1 * var(--neumorphic-shadow-light-offset)) calc(-1 * var(--neumorphic-shadow-light-offset)) var(--neumorphic-shadow-light-blur) var(--neumorphic-highlight-color-light-main);
+  }
+  :root .card-neumorphic:hover {
+    transform: translateY(-2px); /* Slight lift */
+    --neumorphic-shadow-light-hover-offset: 8px;
+    --neumorphic-shadow-light-hover-blur: 18px;
+    box-shadow: 
+      var(--neumorphic-shadow-light-hover-offset) var(--neumorphic-shadow-light-hover-offset) var(--neumorphic-shadow-light-hover-blur) var(--neumorphic-shadow-color-light-main),
+      calc(-1 * var(--neumorphic-shadow-light-hover-offset)) calc(-1 * var(--neumorphic-shadow-light-hover-offset)) var(--neumorphic-shadow-light-hover-blur) var(--neumorphic-highlight-color-light-main),
+      0 0 10px hsl(var(--accent) / 0.08); /* Faint accent glow on hover */
+  }
+
+  /* Dark theme neumorphic style */
+  .dark .card-neumorphic {
+    --neumorphic-shadow-dark-offset: 6px;
+    --neumorphic-shadow-dark-blur: 12px;
+    --neumorphic-shadow-color-dark-main: hsl(210 10% 10%); 
+    --neumorphic-highlight-color-dark-main: hsl(210 10% 30%);
+    
+    box-shadow: 
+      var(--neumorphic-shadow-dark-offset) var(--neumorphic-shadow-dark-offset) var(--neumorphic-shadow-dark-blur) var(--neumorphic-shadow-color-dark-main),
+      calc(-1 * var(--neumorphic-shadow-dark-offset)) calc(-1 * var(--neumorphic-shadow-dark-offset)) var(--neumorphic-shadow-dark-blur) var(--neumorphic-highlight-color-dark-main);
+  }
+  .dark .card-neumorphic:hover {
+    transform: translateY(-2px); /* Slight lift */
+    --neumorphic-shadow-dark-hover-offset: 8px;
+    --neumorphic-shadow-dark-hover-blur: 18px;
+    box-shadow: 
+      var(--neumorphic-shadow-dark-hover-offset) var(--neumorphic-shadow-dark-hover-offset) var(--neumorphic-shadow-dark-hover-blur) var(--neumorphic-shadow-color-dark-main),
+      calc(-1 * var(--neumorphic-shadow-dark-hover-offset)) calc(-1 * var(--neumorphic-shadow-dark-hover-offset)) var(--neumorphic-shadow-dark-hover-blur) var(--neumorphic-highlight-color-dark-main),
+      0 0 10px hsl(var(--accent) / 0.08); /* Faint accent glow on hover */
   }
 }

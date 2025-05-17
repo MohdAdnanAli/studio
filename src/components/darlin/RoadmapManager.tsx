@@ -27,6 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { RoadmapItemType } from '@/types/roadmap';
 import { RoadmapItemForm } from './RoadmapItemForm';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils'; // Import cn utility
 
 // Ensuring the default roadmap is in chronological order from 7 AM until wind-down/sleep using explicit AM/PM.
 const defaultRoadmap: RoadmapItemType[] = [
@@ -106,7 +107,13 @@ export function RoadmapManager() {
     if (storedRoadmap) {
       try {
         const parsedRoadmap: RoadmapItemType[] = JSON.parse(storedRoadmap);
-        initialRoadmap = parsedRoadmap;
+        // Ensure existing items have notifyLeadTime if they are from an older version
+        initialRoadmap = parsedRoadmap.map(item => ({
+            ...item,
+            notifyLeadTime: item.notifyLeadTime === undefined ? 10 : item.notifyLeadTime, // Default to 10 if undefined
+            notify: item.notify === undefined ? true : item.notify // Default to true if undefined
+        }));
+
       } catch (e) {
         console.error("Failed to parse roadmap from local storage", e);
         initialRoadmap = defaultRoadmap;
@@ -157,7 +164,7 @@ export function RoadmapManager() {
     const startTime = parseStartTime(item.time);
     if (!startTime) return null;
 
-    const leadTimeMs = item.notifyLeadTime * 60 * 1000;
+    const leadTimeMs = (item.notifyLeadTime || 0) * 60 * 1000; // Default to 0 if undefined
     const notificationTime = new Date(startTime.getTime() - leadTimeMs);
     const now = new Date();
 
@@ -165,12 +172,14 @@ export function RoadmapManager() {
       const delay = notificationTime.getTime() - now.getTime();
       const timeoutId = setTimeout(() => {
         const notificationTitle = "Upcoming: " + item.activity;
-        const startTimeString = item.time.match(/^(\\d{1,2}:\\d{2}(\\s*(?:AM|PM))?)/i)?.[0] || item.time.split('-')[0].trim();
+        // Robustly get start time part of the string
+        const startTimeStringMatch = item.time.match(/^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)/i);
+        const startTimeString = startTimeStringMatch ? startTimeStringMatch[0] : item.time.split('-')[0]?.trim();
         const notificationBody = "Starts at " + startTimeString + ". Priority: " + item.priority;
         try {
           new Notification(notificationTitle, {
             body: notificationBody,
-            icon: '/icon.png' 
+            icon: '/icon-192x192.png' // Using an existing PWA icon
           });
         } catch (e) {
           console.error("Error displaying notification:", e);
@@ -269,7 +278,7 @@ export function RoadmapManager() {
 
   if (!isMounted) {
     return (
-      <Card className="shadow-lg card-hover-glow">
+      <Card className={cn("card-neumorphic")}>
         <CardHeader>
           <CardTitle>Loading Roadmap...</CardTitle>
         </CardHeader>
@@ -282,7 +291,7 @@ export function RoadmapManager() {
 
   return (
     <>
-      <Card className="shadow-lg card-hover-glow">
+      <Card className={cn("card-neumorphic")}>
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle className="flex items-center">
@@ -322,9 +331,9 @@ export function RoadmapManager() {
                     <TableCell>{item.activity}</TableCell>
                     <TableCell>
                       <span className={`px-2 py-1 text-xs rounded-full ${
-                        item.priority === "High" ? "bg-red-100 text-red-700 dark:bg-red-700/30 dark:text-red-300" :
-                        item.priority === "Medium" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-700/30 dark:text-yellow-300" :
-                        "bg-green-100 text-green-700 dark:bg-green-700/30 dark:text-green-300"
+                        item.priority === "High" ? "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300" :
+                        item.priority === "Medium" ? "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300" :
+                        "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300"
                       }`}>
                         {item.priority}
                       </span>
@@ -386,7 +395,7 @@ export function RoadmapManager() {
         </DialogContent>
       </Dialog>
 
-      <Card className="shadow-lg mt-8 card-hover-glow">
+      <Card className={cn("mt-8 card-neumorphic")}>
         <CardHeader>
           <CardTitle className="flex items-center">
             <ClipboardSignature className="h-6 w-6 mr-2 text-primary" />

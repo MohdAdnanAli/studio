@@ -15,16 +15,16 @@ export default function DarlinPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-grow container mx-auto px-4 py-8 space-y-8">
-        <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} className="card-hover-glow" />
-        <DailyFocusImageSection userGoals={MOCK_USER_GOALS} className="card-hover-glow" />
-        <ProTipCard className="card-hover-glow" />
-        <AiScheduleSuggestionSection className="card-hover-glow" />
-        <RoadmapManager /> {/* Glow effect is applied internally to Cards in RoadmapManager */}
+        <MotivationalSection userName={MOCK_USER_NAME} userGoals={MOCK_USER_GOALS} className="card-neumorphic" />
+        <DailyFocusImageSection userGoals={MOCK_USER_GOALS} className="card-neumorphic" />
+        <ProTipCard className="card-neumorphic" />
+        <AiScheduleSuggestionSection className="card-neumorphic" />
+        <RoadmapManager /> {/* Neumorphic effect is applied internally to Cards in RoadmapManager */}
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
-        Darlin' - Your AI <a href="https://t.me/jerrymanager_bot" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-          Productivity
-        </a> Companion &copy; {new Date().getFullYear()}
+        Darlin' - Your AI Productivity Companion. Connect with the developer: <a href="https://t.me/jerrymanager_bot" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+          Jerry
+        </a> &copy; {new Date().getFullYear()}
         
       </footer>
     </div>
