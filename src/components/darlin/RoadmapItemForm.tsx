@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -22,8 +23,14 @@ import {
 } from "@/components/ui/select";
 import type { RoadmapItemType, RoadmapItemPriority } from "@/types/roadmap";
 
+// Regex allows for "HH:MM AM/PM - HH:MM AM/PM" or "HH:MM - HH:MM" (24h)
+// It also allows AM/PM to be on one side only, e.g. "HH:MM - HH:MM PM"
+const timeRegex = /^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)\s*-\s*(\d{1,2}:\d{2}(\s*(?:AM|PM))?)$/i;
+
 const formSchema = z.object({
-  time: z.string().min(1, "Time is required").regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]\s*-\s*([0-1]?[0-9]|2[0-3]):[0-5][0-9]\s*(AM|PM)?$/i, "Invalid time format (e.g., 7:30 AM - 8:00 AM)"),
+  time: z.string()
+    .min(1, "Time is required")
+    .regex(timeRegex, "Invalid format. Use 'HH:MM AM/PM - HH:MM AM/PM' or 'HH:MM - HH:MM' (24h). E.g., 7:30 AM - 8:00 AM or 14:00 - 15:00."),
   activity: z.string().min(1, "Activity is required"),
   priority: z.enum(["High", "Medium", "Low"]),
   notify: z.boolean().default(false),
@@ -74,9 +81,9 @@ export function RoadmapItemForm({ onSubmit, onCancel, initialData }: RoadmapItem
           name="time"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Time Slot (e.g., 7:30 AM - 8:00 AM)</FormLabel>
+              <FormLabel>Time Slot</FormLabel>
               <FormControl>
-                <Input placeholder="7:30 AM - 8:00 AM" {...field} />
+                <Input placeholder="e.g., 7:30 AM - 8:00 AM or 14:00 - 15:00" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -140,3 +147,4 @@ export function RoadmapItemForm({ onSubmit, onCancel, initialData }: RoadmapItem
     </Form>
   );
 }
+

@@ -28,23 +28,23 @@ import type { RoadmapItemType } from '@/types/roadmap';
 import { RoadmapItemForm } from './RoadmapItemForm';
 import { useToast } from '@/hooks/use-toast';
 
-// Ensuring the default roadmap is in chronological order from 7 AM until wind-down/sleep.
+// Ensuring the default roadmap is in chronological order from 7 AM until wind-down/sleep using explicit AM/PM.
 const defaultRoadmap: RoadmapItemType[] = [
-  { id: "1", time: "7:00 – 7:30 AM", activity: "Wake up + Morning Refresh (stretch/wash)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "2", time: "7:30 – 8:30 AM", activity: "Project Sprint 1 (deep work, fresh mind)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "3", time: "8:30 – 9:00 AM", activity: "Breakfast + Chill (news, music, quick scroll)", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "4", time: "9:00 – 11:00 AM", activity: "Project Sprint 2 (continue/build core)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "5", time: "11:00 – 11:30 AM", activity: "Break + Reflection (walk/stretch/notes)", priority: "Low", notify: false, notifyLeadTime: 5 },
-  { id: "6", time: "11:30 – 1:00 PM", activity: "Feature/Debug Session", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "7", time: "1:00 – 2:00 PM", activity: "Lunch + Disconnect", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "8", time: "2:00 – 4:00 PM", activity: "Research / Skill Sharpening (new tech, docs)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "9", time: "4:00 – 4:30 PM", activity: "Tea Break + Music Walk / Powernap", priority: "Low", notify: false, notifyLeadTime: 5 },
-  { id: "10", time: "4:30 – 6:30 PM", activity: "Project Sprint 3 (UI polish, edge fixes, testing)", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "11", time: "6:30 – 7:30 PM", activity: "Workout / Outdoor Refresh", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "12", time: "7:30 – 8:30 PM", activity: "Dinner + Chill", priority: "Low", notify: false, notifyLeadTime: 5 },
-  { id: "13", time: "8:30 – 10:30 PM", activity: "Documentation / Review / Git Updates", priority: "High", notify: true, notifyLeadTime: 10 },
-  { id: "14", time: "10:30 – 11:30 PM", activity: "Light Learning / Planning Tomorrow", priority: "Medium", notify: false, notifyLeadTime: 5 },
-  { id: "15", time: "11:30 – 12:00 AM", activity: "Wind Down (lofi, journaling, silence)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "1", time: "7:00 AM - 7:30 AM", activity: "Wake up + Morning Refresh (stretch/wash)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "2", time: "7:30 AM - 8:30 AM", activity: "Project Sprint 1 (deep work, fresh mind)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "3", time: "8:30 AM - 9:00 AM", activity: "Breakfast + Chill (news, music, quick scroll)", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "4", time: "9:00 AM - 11:00 AM", activity: "Project Sprint 2 (continue/build core)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "5", time: "11:00 AM - 11:30 AM", activity: "Break + Reflection (walk/stretch/notes)", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "6", time: "11:30 AM - 1:00 PM", activity: "Feature/Debug Session", priority: "High", notify: true, notifyLeadTime: 10 }, // Crosses noon
+  { id: "7", time: "1:00 PM - 2:00 PM", activity: "Lunch + Disconnect", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "8", time: "2:00 PM - 4:00 PM", activity: "Research / Skill Sharpening (new tech, docs)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "9", time: "4:00 PM - 4:30 PM", activity: "Tea Break + Music Walk / Powernap", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "10", time: "4:30 PM - 6:30 PM", activity: "Project Sprint 3 (UI polish, edge fixes, testing)", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "11", time: "6:30 PM - 7:30 PM", activity: "Workout / Outdoor Refresh", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "12", time: "7:30 PM - 8:30 PM", activity: "Dinner + Chill", priority: "Low", notify: false, notifyLeadTime: 5 },
+  { id: "13", time: "8:30 PM - 10:30 PM", activity: "Documentation / Review / Git Updates", priority: "High", notify: true, notifyLeadTime: 10 },
+  { id: "14", time: "10:30 PM - 11:30 PM", activity: "Light Learning / Planning Tomorrow", priority: "Medium", notify: false, notifyLeadTime: 5 },
+  { id: "15", time: "11:30 PM - 12:00 AM", activity: "Wind Down (lofi, journaling, silence)", priority: "High", notify: true, notifyLeadTime: 10 }, // Explicitly 11:30 PM to Midnight
 ];
 
 
@@ -52,32 +52,44 @@ const LOCAL_STORAGE_KEY = 'darlinRoadmap';
 const OBSIDIAN_NOTES_KEY = 'darlinObsidianNotes';
 
 const parseStartTime = (timeRange: string): Date | null => {
-  const startTimeStr = timeRange.split('–')[0]?.trim() || timeRange.split('-')[0]?.trim();
-  if (!startTimeStr) return null;
+  // Regex to match validated time format from the form (e.g., "7:30 AM - 8:00 AM" or "14:00 - 15:00")
+  const rangeRegex = /^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)\s*-\s*(\d{1,2}:\d{2}(\s*(?:AM|PM))?)$/i;
+  const rangeMatch = timeRange.match(rangeRegex);
+  if (!rangeMatch) {
+    // Fallback for potentially older, less specific formats if absolutely necessary, though ideally data is clean
+    // For simplicity now, we rely on the form producing valid new data.
+    // console.warn(`parseStartTime: Could not parse timeRange: ${timeRange} with primary regex.`);
+    return null;
+  }
 
-  const today = new Date();
-  let hours, minutes;
-  const amPmMatch = startTimeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  const startTimeString = rangeMatch[1]; // Full start time part, e.g., "7:30 AM" or "14:00"
 
-  if (amPmMatch) {
-    hours = parseInt(amPmMatch[1]);
-    minutes = parseInt(amPmMatch[2]);
-    const period = amPmMatch[3]?.toUpperCase();
+  // Regex to extract H, M, and AM/PM from the startTimeString
+  const timePartsRegex = /(\d{1,2}):(\d{2})(\s*(AM|PM))?/i;
+  const timePartMatch = startTimeString.match(timePartsRegex);
+  if (!timePartMatch) return null; // Should not happen if rangeRegex matched
 
-    if (period === "PM" && hours < 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0; 
-  } else {
-    const twentyFourHourMatch = startTimeStr.match(/(\d{1,2}):(\d{2})/);
-    if (twentyFourHourMatch) {
-        hours = parseInt(twentyFourHourMatch[1]);
-        minutes = parseInt(twentyFourHourMatch[2]);
-    } else {
-        return null; 
+  let hours = parseInt(timePartMatch[1], 10);
+  const minutes = parseInt(timePartMatch[2], 10);
+  const period = timePartMatch[4]?.toUpperCase();
+
+  // Validate basic numbers
+  if (isNaN(hours) || isNaN(minutes)) return null;
+  if (minutes < 0 || minutes > 59) return null; // Minutes must be 0-59
+
+  if (period) { // AM/PM is present
+    if (hours < 1 || hours > 12) return null; // For AM/PM format, hours must be 1-12
+    if (hours === 12) { // 12 AM (midnight) is 00 hours, 12 PM (noon) is 12 hours
+      hours = (period === "AM") ? 0 : 12;
+    } else if (period === "PM") {
+      hours += 12;
     }
+    // If period === "AM" and hours is 1-11, it's already correct (e.g., 7 AM is 7 hours)
+  } else { // 24-hour format (no AM/PM)
+    if (hours < 0 || hours > 23) return null; // For 24-hour format, hours must be 0-23
   }
   
-  if (isNaN(hours) || isNaN(minutes)) return null;
-
+  const today = new Date();
   today.setHours(hours, minutes, 0, 0);
   return today;
 };
@@ -97,21 +109,26 @@ export function RoadmapManager() {
   useEffect(() => {
     setIsMounted(true);
     const storedRoadmap = localStorage.getItem(LOCAL_STORAGE_KEY);
+    let initialRoadmap = defaultRoadmap;
     if (storedRoadmap) {
-      const parsedRoadmap: RoadmapItemType[] = JSON.parse(storedRoadmap);
-      // Sort the loaded roadmap to ensure chronological order
-      const sortedRoadmap = parsedRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0));
-      setRoadmap(sortedRoadmap);
-    } else {
-      // Default roadmap is already sorted, but apply sort for consistency
-      setRoadmap(defaultRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0)));
+      try {
+        const parsedRoadmap: RoadmapItemType[] = JSON.parse(storedRoadmap);
+        // Ensure loaded roadmap is also sorted
+        initialRoadmap = parsedRoadmap;
+      } catch (e) {
+        console.error("Failed to parse roadmap from local storage", e);
+        // Fallback to default if parsing fails
+        initialRoadmap = defaultRoadmap;
+      }
     }
+    // Sort the roadmap (either default or loaded) to ensure chronological order
+    setRoadmap(initialRoadmap.sort((a, b) => (parseStartTime(a.time)?.getTime() || 0) - (parseStartTime(b.time)?.getTime() || 0)));
+
     const storedNotes = localStorage.getItem(OBSIDIAN_NOTES_KEY);
     if (storedNotes) {
       setObsidianNotes(storedNotes);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // No dependencies needed here as parseStartTime is defined outside and defaultRoadmap is constant.
+  }, []); 
 
   useEffect(() => {
     if (isMounted) {
@@ -125,17 +142,16 @@ export function RoadmapManager() {
     }
   }, [obsidianNotes, isMounted]);
 
-  // Effect to request and update notification permission status
   useEffect(() => {
     if (!isMounted || typeof window === 'undefined' || !('Notification' in window)) {
       return;
     }
 
-    setNotificationPermission(Notification.permission); // Set initial status
+    setNotificationPermission(Notification.permission); 
 
     if (Notification.permission === 'default') {
       Notification.requestPermission().then(permission => {
-        setNotificationPermission(permission); // Update status after request
+        setNotificationPermission(permission); 
         if (permission === 'granted') {
           toast({ title: "Notifications Enabled!", description: "You'll now receive reminders." });
         } else if (permission === 'denied') {
@@ -146,7 +162,6 @@ export function RoadmapManager() {
   }, [isMounted, toast]);
 
   const scheduleNotificationForItem = useCallback((item: RoadmapItemType): NodeJS.Timeout | null => {
-    // item.notify check is done by the caller
     const startTime = parseStartTime(item.time);
     if (!startTime) return null;
 
@@ -158,7 +173,8 @@ export function RoadmapManager() {
       const delay = notificationTime.getTime() - now.getTime();
       const timeoutId = setTimeout(() => {
         const notificationTitle = `Upcoming: ${item.activity}`;
-        const notificationBody = `Starts at ${item.time.split('–')[0]?.trim() || item.time.split('-')[0]?.trim()}. Priority: ${item.priority}`;
+        const startTimeString = item.time.match(/^(\d{1,2}:\d{2}(\s*(?:AM|PM))?)/i)?.[0] || item.time.split('-')[0].trim();
+        const notificationBody = `Starts at ${startTimeString}. Priority: ${item.priority}`;
         try {
           new Notification(notificationTitle, {
             body: notificationBody,
@@ -173,13 +189,11 @@ export function RoadmapManager() {
     return null;
   }, []);
 
-  // Main effect to manage notifications based on roadmap and permission
   useEffect(() => {
     if (!isMounted || typeof window === 'undefined' || !('Notification' in window)) {
       return;
     }
 
-    // Clear all existing timeouts
     notificationTimeoutsRef.current.forEach(clearTimeout);
     notificationTimeoutsRef.current = [];
 
@@ -196,7 +210,6 @@ export function RoadmapManager() {
       notificationTimeoutsRef.current = newTimeouts;
     }
 
-    // Cleanup function for this effect (e.g. if roadmap changes or component unmounts)
     return () => {
       notificationTimeoutsRef.current.forEach(clearTimeout);
       notificationTimeoutsRef.current = [];
