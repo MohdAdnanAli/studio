@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { CalendarDays, ListChecks, ClipboardSignature, PlusCircle, Edit, Trash2, Bell, BellOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,13 +19,12 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
-import type { RoadmapItemType, RoadmapItemPriority } from '@/types/roadmap';
+import type { RoadmapItemType } from '@/types/roadmap';
 import { RoadmapItemForm } from './RoadmapItemForm';
 import { useToast } from '@/hooks/use-toast';
 
@@ -51,9 +50,8 @@ const defaultRoadmap: RoadmapItemType[] = [
 const LOCAL_STORAGE_KEY = 'darlinRoadmap';
 const OBSIDIAN_NOTES_KEY = 'darlinObsidianNotes';
 
-// Helper to parse time like "7:30 AM" or "14:00" from a range like "7:30 AM - 8:00 AM"
 const parseStartTime = (timeRange: string): Date | null => {
-  const startTimeStr = timeRange.split('–')[0]?.trim() || timeRange.split('-')[0]?.trim(); // Handle both en-dash and hyphen
+  const startTimeStr = timeRange.split('–')[0]?.trim() || timeRange.split('-')[0]?.trim();
   if (!startTimeStr) return null;
 
   const today = new Date();
@@ -66,15 +64,14 @@ const parseStartTime = (timeRange: string): Date | null => {
     const period = amPmMatch[3]?.toUpperCase();
 
     if (period === "PM" && hours < 12) hours += 12;
-    if (period === "AM" && hours === 12) hours = 0; // Midnight case
+    if (period === "AM" && hours === 12) hours = 0; 
   } else {
-    // Try 24-hour format
     const twentyFourHourMatch = startTimeStr.match(/(\d{1,2}):(\d{2})/);
     if (twentyFourHourMatch) {
         hours = parseInt(twentyFourHourMatch[1]);
         minutes = parseInt(twentyFourHourMatch[2]);
     } else {
-        return null; // Invalid format
+        return null; 
     }
   }
   
@@ -92,51 +89,9 @@ export function RoadmapManager() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [obsidianNotes, setObsidianNotes] = useState<string>('');
   const { toast } = useToast();
-  const [notificationTimeouts, setNotificationTimeouts] = useState<NodeJS.Timeout[]>([]);
-
-
-  const scheduleNotification = useCallback((item: RoadmapItemType) => {
-    if (!item.notify || typeof window === 'undefined' || !('Notification' in window)) return null;
-    if (Notification.permission !== 'granted') return null;
-
-    const startTime = parseStartTime(item.time);
-    if (!startTime) return null;
-    
-    const leadTimeMs = item.notifyLeadTime * 60 * 1000;
-    const notificationTime = new Date(startTime.getTime() - leadTimeMs);
-    const now = new Date();
-
-    if (notificationTime > now) {
-      const timeoutId = setTimeout(() => {
-        const notificationTitle = 'Upcoming: ' + item.activity;
-        const notificationBody = 'Starts at ' + 
-                                 (item.time.split('–')[0]?.trim() || item.time.split('-')[0]?.trim()) + 
-                                 '. Priority: ' + item.priority;
-        new Notification(notificationTitle, {
-          body: notificationBody,
-          icon: '/icon.png' // Assuming you have an icon.png in public folder
-        });
-      }, notificationTime.getTime() - now.getTime());
-      return timeoutId;
-    }
-    return null;
-  }, []);
-
-  const setupNotifications = useCallback(() => {
-    // Clear existing timeouts
-    notificationTimeouts.forEach(clearTimeout);
-    setNotificationTimeouts([]);
-
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission === 'granted') {
-        const newTimeouts = roadmap
-          .map(item => scheduleNotification(item))
-          .filter(id => id !== null) as NodeJS.Timeout[];
-        setNotificationTimeouts(newTimeouts);
-      }
-    }
-  }, [roadmap, scheduleNotification, notificationTimeouts]);
-
+  
+  const notificationTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
 
   useEffect(() => {
     setIsMounted(true);
@@ -155,39 +110,92 @@ export function RoadmapManager() {
   useEffect(() => {
     if (isMounted) {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(roadmap));
-      setupNotifications();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roadmap, isMounted]); // setupNotifications will be managed separately
+  }, [roadmap, isMounted]);
 
- useEffect(() => {
+  useEffect(() => {
     if (isMounted) {
       localStorage.setItem(OBSIDIAN_NOTES_KEY, obsidianNotes);
     }
   }, [obsidianNotes, isMounted]);
 
+  // Effect to request and update notification permission status
   useEffect(() => {
-    // Request notification permission when component mounts
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      if (Notification.permission !== "granted" && Notification.permission !== "denied") {
-        Notification.requestPermission().then(permission => {
-          if (permission === "granted") {
-            toast({ title: "Notifications Enabled!", description: "You'll now receive reminders." });
-            setupNotifications(); // Re-setup notifications if permission granted
-          } else {
-            toast({ title: "Notifications Denied", description: "You won't receive reminders.", variant: "destructive" });
-          }
-        });
-      } else if (Notification.permission === "granted") {
-         setupNotifications();
-      }
+    if (!isMounted || typeof window === 'undefined' || !('Notification' in window)) {
+      return;
     }
-    // Cleanup timeouts on unmount
+
+    setNotificationPermission(Notification.permission); // Set initial status
+
+    if (Notification.permission === 'default') {
+      Notification.requestPermission().then(permission => {
+        setNotificationPermission(permission); // Update status after request
+        if (permission === 'granted') {
+          toast({ title: "Notifications Enabled!", description: "You'll now receive reminders." });
+        } else if (permission === 'denied') {
+          toast({ title: "Notifications Denied", description: "You won't receive reminders.", variant: "destructive" });
+        }
+      });
+    }
+  }, [isMounted, toast]);
+
+  const scheduleNotificationForItem = useCallback((item: RoadmapItemType): NodeJS.Timeout | null => {
+    // item.notify check is done by the caller
+    const startTime = parseStartTime(item.time);
+    if (!startTime) return null;
+
+    const leadTimeMs = item.notifyLeadTime * 60 * 1000;
+    const notificationTime = new Date(startTime.getTime() - leadTimeMs);
+    const now = new Date();
+
+    if (notificationTime > now) {
+      const delay = notificationTime.getTime() - now.getTime();
+      const timeoutId = setTimeout(() => {
+        const notificationTitle = `Upcoming: ${item.activity}`;
+        const notificationBody = `Starts at ${item.time.split('–')[0]?.trim() || item.time.split('-')[0]?.trim()}. Priority: ${item.priority}`;
+        try {
+          new Notification(notificationTitle, {
+            body: notificationBody,
+            icon: '/icon.png' 
+          });
+        } catch (e) {
+          console.error("Error displaying notification:", e);
+        }
+      }, delay);
+      return timeoutId;
+    }
+    return null;
+  }, []);
+
+  // Main effect to manage notifications based on roadmap and permission
+  useEffect(() => {
+    if (!isMounted || typeof window === 'undefined' || !('Notification' in window)) {
+      return;
+    }
+
+    // Clear all existing timeouts
+    notificationTimeoutsRef.current.forEach(clearTimeout);
+    notificationTimeoutsRef.current = [];
+
+    if (notificationPermission === 'granted') {
+      const newTimeouts: NodeJS.Timeout[] = [];
+      roadmap.forEach(item => {
+        if (item.notify) { 
+          const timeoutId = scheduleNotificationForItem(item);
+          if (timeoutId) {
+            newTimeouts.push(timeoutId);
+          }
+        }
+      });
+      notificationTimeoutsRef.current = newTimeouts;
+    }
+
+    // Cleanup function for this effect (e.g. if roadmap changes or component unmounts)
     return () => {
-      notificationTimeouts.forEach(clearTimeout);
+      notificationTimeoutsRef.current.forEach(clearTimeout);
+      notificationTimeoutsRef.current = [];
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMounted]); // Only run on mount related to permissions
+  }, [roadmap, notificationPermission, isMounted, scheduleNotificationForItem]);
 
 
   const handleAddItem = (item: RoadmapItemType) => {
@@ -219,7 +227,6 @@ export function RoadmapManager() {
       setRoadmap(prev => prev.map(item => item.id === id ? { ...item, notifyLeadTime: leadTime } : item));
     }
   };
-
 
   const openEditForm = (item: RoadmapItemType) => {
     setEditingItem(item);
@@ -276,6 +283,12 @@ export function RoadmapManager() {
           </div>
           <CardDescription>
             Your customizable plan for today. Click on items to edit or manage notifications.
+            {notificationPermission === 'denied' && (
+              <span className="block text-destructive text-xs mt-1">Notifications are disabled. Please enable them in your browser settings to receive reminders.</span>
+            )}
+             {notificationPermission === 'default' && (
+              <span className="block text-muted-foreground text-xs mt-1">Allow notifications to get reminders for your tasks.</span>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -311,12 +324,13 @@ export function RoadmapManager() {
                             checked={item.notify}
                             onCheckedChange={(checked) => handleToggleNotify(item.id, checked)}
                             aria-label={`Toggle notification for ${item.activity}`}
+                            disabled={notificationPermission !== 'granted'}
                           />
                           <Label htmlFor={`notify-${item.id}`} className="cursor-pointer">
-                            {item.notify ? <Bell className="h-4 w-4 text-accent" /> : <BellOff className="h-4 w-4 text-muted-foreground" />}
+                            {item.notify && notificationPermission === 'granted' ? <Bell className="h-4 w-4 text-accent" /> : <BellOff className="h-4 w-4 text-muted-foreground" />}
                           </Label>
                         </div>
-                         {item.notify && (
+                         {item.notify && notificationPermission === 'granted' && (
                            <Input
                             type="number"
                             min="0"
@@ -387,8 +401,3 @@ export function RoadmapManager() {
     </>
   );
 }
-
-
-    
-
-    
