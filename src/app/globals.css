@@ -103,14 +103,10 @@ body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Enhanced geometric pattern for light theme */
-    background-image: radial-gradient(hsl(var(--muted) / 0.4) 1px, transparent 1px);
-    background-size: 20px 20px;
+    /* Geometric pattern removed from body */
   }
   .dark body {
-     /* Enhanced geometric pattern for dark theme */
-    background-image: radial-gradient(hsl(var(--muted) / 0.4) 1px, transparent 1px);
-    background-size: 20px 20px;
+    /* Geometric pattern removed from dark body */
   }
 }
 
@@ -138,6 +134,10 @@ body {
     transition: box-shadow 0.3s ease-in-out, transform 0.2s ease-in-out;
     border-color: transparent !important; /* Override default Card border from ShadCN component's base style */
     background-color: hsl(var(--card)); /* Ensure it uses card's defined bg */
+    
+    /* Enhanced geometric pattern for cards */
+    background-image: radial-gradient(hsl(var(--muted) / 0.5) 1.2px, transparent 1.2px); /* Increased opacity and size */
+    background-size: 24px 24px; /* Adjusted spacing */
   }
 
   /* Light theme neumorphic style */
