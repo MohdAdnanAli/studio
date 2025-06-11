@@ -33,7 +33,7 @@ Darlin' is an AI-powered productivity web application built with Next.js, React,
 
 1.  Clone the repository:
     ```bash
-    git clone <your-repository-url>
+    gh repo clone MohdAdnanAli/studio
     cd darlin-app 
     ```
 2.  Install dependencies:
@@ -94,6 +94,3 @@ To ensure PWA functionality:
 
 Deploy your application to any platform that supports Next.js (e.g., Vercel, Netlify, Firebase Hosting). Ensure your environment variables (like `GOOGLE_API_KEY`) are configured on your hosting platform.
 
----
-
-This project was bootstrapped in Firebase Studio.
