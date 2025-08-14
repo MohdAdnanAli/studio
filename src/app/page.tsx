@@ -5,6 +5,7 @@ import { AiScheduleSuggestionSection } from '@/components/darlin/AiScheduleSugge
 import { ProTipCard } from '@/components/darlin/ProTipCard';
 import { RoadmapManager } from '@/components/darlin/RoadmapManager';
 import { DailyFocusImageSection } from '@/components/darlin/DailyFocusImageSection';
+import { WysiwygEditor } from '@/components/darlin/WysiwygEditor';
 
 // These values could eventually come from user settings or authentication
 const MOCK_USER_NAME = "Valued User";
@@ -19,12 +20,13 @@ export default function DarlinPage() {
         <DailyFocusImageSection userGoals={MOCK_USER_GOALS} className="card-neumorphic" />
         <ProTipCard className="card-neumorphic" />
         <AiScheduleSuggestionSection className="card-neumorphic" />
+        <WysiwygEditor className="card-neumorphic" />
         <RoadmapManager /> {/* Neumorphic effect is applied internally to Cards in RoadmapManager */}
       </main>
       <footer className="py-4 text-center text-sm text-muted-foreground border-t">
-        Darlin' - Your AI <a href="https://t.me/jerrymanager_bot" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-          Productivity
-        </a> Companion.  &copy; {new Date().getFullYear()}
+        Connect with the developer: <a href="https://t.me/jerrymanager_bot" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+          t.me/jerrymanager_bot
+        </a>.  &copy; {new Date().getFullYear()}
         
       </footer>
     </div>
