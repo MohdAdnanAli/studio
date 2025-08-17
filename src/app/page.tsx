@@ -1,11 +1,28 @@
 
+'use client';
 import { Header } from '@/components/darlin/Header';
 import { MotivationalSection } from '@/components/darlin/MotivationalSection';
 import { AiScheduleSuggestionSection } from '@/components/darlin/AiScheduleSuggestionSection';
 import { ProTipCard } from '@/components/darlin/ProTipCard';
 import { RoadmapManager } from '@/components/darlin/RoadmapManager';
 import { DailyFocusImageSection } from '@/components/darlin/DailyFocusImageSection';
-import { WysiwygEditor } from '@/components/darlin/WysiwygEditor';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+
+
+const WysiwygEditor = dynamic(
+  () => import('@/components/darlin/WysiwygEditor').then((mod) => mod.WysiwygEditor),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="space-y-2">
+        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    )
+  }
+);
+
 
 // These values could eventually come from user settings or authentication
 const MOCK_USER_NAME = "Valued User";
