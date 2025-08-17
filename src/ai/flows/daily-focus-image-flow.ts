@@ -34,7 +34,7 @@ const dailyFocusImageFlow = ai.defineFlow(
   async (input) => {
     const {media} = await ai.generate({
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
-      prompt: `Generate a visually stunning, abstract, and symbolic image representing the following user goals: "${input.userGoals}". The style should be modern, artistic, and minimalist, suitable for a productivity app. Avoid literal interpretations. Think in terms of shapes, gradients, and metaphors. For example, for "learning new skills", you could generate an image of expanding, glowing concentric circles. For "personal growth", an image of a stylized plant reaching towards a light source.`,
+      prompt: `Generate a high-quality, photorealistic image that symbolizes the following user goals: "${input.userGoals}". The image should be inspiring and suitable for a productivity app. Focus on creating a realistic scene with natural lighting. For example, for "learning new skills", generate an image of a person focused on a book in a cozy library. For "personal growth", an image of a single strong tree standing tall in a beautiful landscape.`,
       config: {
         responseModalities: ['IMAGE', 'TEXT'],
          safetySettings: [ 
