@@ -33,15 +33,15 @@ const dailyFocusImageFlow = ai.defineFlow(
   },
   async (input) => {
     const {media} = await ai.generate({
-      model: 'googleai/gemini-2.0-flash-exp', // IMPORTANT: Use the specified model for image generation
-      prompt: `Create a cool and motivating image based on these user goals: "${input.userGoals}". The image should feature a symbolic or stylized avatar and incorporate inspiring text related to the goals. Aim for a modern, visually appealing style. For example, the avatar could be a silhouette looking towards a bright future, with empowering words integrated into the scene.`,
+      model: 'googleai/gemini-2.0-flash-preview-image-generation',
+      prompt: `Generate a visually stunning, abstract, and symbolic image representing the following user goals: "${input.userGoals}". The style should be modern, artistic, and minimalist, suitable for a productivity app. Avoid literal interpretations. Think in terms of shapes, gradients, and metaphors. For example, for "learning new skills", you could generate an image of expanding, glowing concentric circles. For "personal growth", an image of a stylized plant reaching towards a light source.`,
       config: {
-        responseModalities: ['IMAGE', 'TEXT'], // Must include IMAGE and TEXT
+        responseModalities: ['IMAGE', 'TEXT'],
          safetySettings: [ 
-          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }, // Adjusted slightly
+          { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
           { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
           { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }, // Adjusted slightly
+          { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
         ],
       },
     });
@@ -53,4 +53,3 @@ const dailyFocusImageFlow = ai.defineFlow(
     return { imageUrl: media.url };
   }
 );
-
